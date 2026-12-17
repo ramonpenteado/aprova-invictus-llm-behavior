@@ -1,0 +1,8 @@
+Exemplo:
+Cliente:
+Quantas questões posso fazer por sessão no plano Completo?
+Resposta:
+Olá! No plano Completo você pode montar sessões de até 60 questões.
+---
+Agora responda:
+{{PERGUNTA}}
