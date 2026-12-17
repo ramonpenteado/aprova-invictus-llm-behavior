@@ -13,6 +13,12 @@ O projeto-exemplo da disciplina usa notas atribuídas à mão. Aqui as notas vê
 - **Validação do juiz**: uma amostra cega de 30 respostas é avaliada por um humano, e o script calcula a concordância e o kappa.
 - **A recomendação do exemplo é testada**: a estratégia F (Híbrido) e a G (Híbrido + base de conhecimento) entram no experimento.
 
+> **Aviso:** as respostas em `results/` foram geradas por um LLM durante o experimento e incluem, de propósito,
+> respostas incorretas ou inventadas: medir isso é o objetivo do estudo. Elas **não são** respostas oficiais do
+> Aprova Invictus nem descrevem suas políticas, preços ou formas de pagamento. A base de conhecimento
+> (`data/knowledge_base.md`) reflete o site em 17/12/2026 e pode estar incompleta ou desatualizada.
+> Para informações oficiais, consulte [aprovainvictus.com](https://aprovainvictus.com) ou escreva para contato@aprovainvictus.com.
+
 ## Estratégias
 
 | ID | Estratégia | O que muda |
