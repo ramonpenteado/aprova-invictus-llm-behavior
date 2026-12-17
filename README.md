@@ -59,7 +59,7 @@ data/knowledge_base.md      gabarito factual (fonte: site, 17/12/2026)
 data/questions.csv          15 perguntas + tipo + gabarito por pergunta
 prompts/A..G_*.txt          templates ({{PERGUNTA}}, {{KB}})
 src/run_experiment.py       geração
-src/judge.py                LLM-as-judge (rubrica + tool use forçado, temperatura 0)
+src/judge.py                LLM-as-judge (rubrica + tool use forçado)
 src/analyze.py              agregação, consistência, IC bootstrap, gráficos, amostra humana
 src/validate_judge.py       concordância humano × juiz
 results/                    saídas versionadas (evidência do experimento)

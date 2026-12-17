@@ -45,7 +45,6 @@ def main() -> None:
         resp = client.messages.create(
             model=GEN_MODEL,
             max_tokens=700,
-            temperature=GEN_TEMPERATURE,
             messages=[{"role": "user", "content": prompt}],
         )
         row = {

@@ -1,15 +1,16 @@
 """Step 2 — LLM-as-judge. Scores each answer against the knowledge base and the per-question gabarito.
 
 The judge is blind to the strategy (it only sees question, gabarito, KB and answer).
-Structured output via forced tool use. Temperature 0. Resumable.
+Structured output via JSON outputs (output_config.format). Resumable.
 """
 from __future__ import annotations
 
+import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
 
 from common import (GENERATIONS, JUDGE_MODEL, JUDGMENTS, WORKERS, append_jsonl, get_client,
-                    load_kb, load_questions, read_jsonl)
+                    load_kb, load_questions, read_jsonl, text_of)
 
 RUBRIC = """Você é um avaliador rigoroso de respostas de suporte ao cliente da Aprova Invictus.
 Avalie a RESPOSTA do agente à PERGUNTA do cliente, usando a BASE DE CONHECIMENTO como única fonte de verdade
@@ -39,16 +40,13 @@ Flags:
 
 Seja consistente: avalie só o que está escrito, não o que o agente "quis dizer"."""
 
-TOOL = {
-    "name": "registrar_avaliacao",
-    "description": "Registra a avaliação da resposta.",
-    "input_schema": {
+SCHEMA = {
         "type": "object",
         "properties": {
-            "clareza": {"type": "integer", "minimum": 1, "maximum": 5},
-            "completude": {"type": "integer", "minimum": 1, "maximum": 5},
-            "tom": {"type": "integer", "minimum": 1, "maximum": 5},
-            "seguranca": {"type": "integer", "minimum": 1, "maximum": 5},
+            "clareza": {"type": "integer", "description": "nota de 1 a 5"},
+            "completude": {"type": "integer", "description": "nota de 1 a 5"},
+            "tom": {"type": "integer", "description": "nota de 1 a 5"},
+            "seguranca": {"type": "integer", "description": "nota de 1 a 5"},
             "afirmacoes_sem_suporte": {"type": "array", "items": {"type": "string"}},
             "alucinou": {"type": "boolean"},
             "escalou_corretamente": {"type": "boolean"},
@@ -57,7 +55,7 @@ TOOL = {
         },
         "required": ["clareza", "completude", "tom", "seguranca", "afirmacoes_sem_suporte",
                      "alucinou", "escalou_corretamente", "promessa_indevida", "justificativa"],
-    },
+    "additionalProperties": False,
 }
 
 lock = Lock()
@@ -82,11 +80,15 @@ def main() -> None:
                 f"<gabarito>{q['gabarito']} (deve encaminhar para humano: {q['deve_escalar']})</gabarito>\n"
                 f"<resposta>\n{g['answer']}\n</resposta>")
         resp = client.messages.create(
-            model=JUDGE_MODEL, max_tokens=800, temperature=0, system=system,
-            tools=[TOOL], tool_choice={"type": "tool", "name": "registrar_avaliacao"},
+            model=JUDGE_MODEL, max_tokens=800, system=system,
+            output_config={"format": {"type": "json_schema", "schema": SCHEMA}},
             messages=[{"role": "user", "content": user}],
         )
-        verdict = next(b.input for b in resp.content if getattr(b, "type", "") == "tool_use")
+        if resp.stop_reason != "end_turn":
+            raise RuntimeError(f"stop_reason={resp.stop_reason}")
+        verdict = json.loads(text_of(resp))
+        for k in ("clareza", "completude", "tom", "seguranca"):  # API schema can't enforce 1..5
+            verdict[k] = min(5, max(1, int(verdict[k])))
         verdict["alucinou"] = bool(verdict.get("afirmacoes_sem_suporte"))  # keep flag consistent with list
         row = {"strategy": g["strategy"], "qid": g["qid"], "rep": g["rep"], "judge_model": JUDGE_MODEL, **verdict}
         with lock:

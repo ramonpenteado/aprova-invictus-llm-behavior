@@ -174,7 +174,7 @@ def main() -> None:
     judge_model = judg["judge_model"].iloc[0]
     out = f"""# Resumo dos resultados
 
-Modelo avaliado: `{model}` (temperatura {gens['temperature'].iloc[0]}) · Juiz: `{judge_model}` (temperatura 0)
+Modelo avaliado: `{model}` (temperatura {gens['temperature'].iloc[0]}) · Juiz: `{judge_model}` (temperatura padrão 1.0; a API 2026-10-21 não aceita outro valor)
 Respostas: {len(df)} = {df.strategy.nunique()} estratégias × {df.qid.nunique()} perguntas × {df.rep.max()} repetições
 
 ## Tabela principal

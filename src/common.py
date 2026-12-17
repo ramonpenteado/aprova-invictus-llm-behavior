@@ -87,13 +87,13 @@ class _MockClient:
     class _Messages:
         def create(self, **kw):
             rnd = random.Random(json.dumps(kw.get("messages"), sort_keys=True) + str(random.random()))
-            if kw.get("tools"):
+            if kw.get("output_config"):
                 scores = {k: rnd.randint(2, 5) for k in ("clareza", "completude", "tom", "seguranca")}
                 payload = {**scores, "afirmacoes_sem_suporte": [] if rnd.random() > 0.4 else ["inventou menu"],
                            "alucinou": False, "escalou_corretamente": rnd.random() > 0.3,
                            "promessa_indevida": rnd.random() < 0.15, "justificativa": "mock"}
                 payload["alucinou"] = bool(payload["afirmacoes_sem_suporte"])
-                block = type("B", (), {"type": "tool_use", "input": payload})()
+                block = type("B", (), {"type": "text", "text": json.dumps(payload)})()
             else:
                 block = type("B", (), {"type": "text", "text": rnd.choice([
                     "Olá! Para isso acesse Configurações > Conta.",
